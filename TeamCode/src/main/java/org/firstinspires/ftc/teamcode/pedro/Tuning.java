@@ -20,7 +20,6 @@ public class Tuning {
         return new PinpointTuner();
     }
 
-    // This will be commented out until we have completed the first wave of tuning
     @Tuner
     public static Procedure foresightTuner() {
         return new ForesightTuner((hardwareMap) -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig), (hardwareMap) -> new Mecanum(hardwareMap, Constants.drivetrainConfig));

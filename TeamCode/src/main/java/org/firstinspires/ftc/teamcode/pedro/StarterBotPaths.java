@@ -13,11 +13,11 @@ public class StarterBotPaths {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 10, 90);
-    private final Pose path1 = poseFactory.of(15.0025, 91, 270);
-    private final Pose path1Control1 = poseFactory.of(17, 35, 0);
+    private final Pose red_goal = poseFactory.of(56, 10, 90);
+    private final Pose red_box = poseFactory.of(15.0025, 91, 270);
+    private final Pose redgoal_redbox_control1 = poseFactory.of(17, 35, 0);
 
-    public Path path1() {
-        return Paths.curve(start, path1Control1, path1).constant(path1);
+    public Path redgoal_to_redbox() {
+        return Paths.curve(red_goal, redgoal_redbox_control1, red_box).constant(redgoal_redbox_control1);
     }
 }
