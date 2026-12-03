@@ -7,17 +7,17 @@ import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-public class FeildCentricDrive extends MecanumDrive{
+public class FieldCentricDrive extends MecanumDrive{
 
     private final HardwareDevice imu;
 
     // We overload the constructors to allow this class to accept both normal IMU and Pinpoint
-    public FeildCentricDrive (DcMotor rightFrontDrive, DcMotor leftFrontDrive, DcMotor rightBackDrive, DcMotor leftBackDrive, IMU imu) {
+    public FieldCentricDrive (DcMotor rightFrontDrive, DcMotor leftFrontDrive, DcMotor rightBackDrive, DcMotor leftBackDrive, IMU imu) {
         super(rightFrontDrive, leftFrontDrive, rightBackDrive, leftBackDrive);
         this.imu = imu;
     }
 
-    public FeildCentricDrive (DcMotor rightFrontDrive, DcMotor leftFrontDrive, DcMotor rightBackDrive, DcMotor leftBackDrive, GoBildaPinpointDriver imu) {
+    public FieldCentricDrive (DcMotor rightFrontDrive, DcMotor leftFrontDrive, DcMotor rightBackDrive, DcMotor leftBackDrive, GoBildaPinpointDriver imu) {
         super(rightFrontDrive, leftFrontDrive, rightBackDrive, leftBackDrive);
         this.imu = imu;
     }
