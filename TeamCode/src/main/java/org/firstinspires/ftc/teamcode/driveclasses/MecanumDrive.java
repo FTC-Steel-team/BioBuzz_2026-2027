@@ -23,4 +23,18 @@ public class MecanumDrive {
         leftBackDrive.setPower(drivePowers[3]);
     }
 
+    private void driveFieldRelative(double forward, double right, double rotate) {
+        double robotAngle = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+        // convert to polar
+        double theta = Math.atan2(forward, right);
+        double r = Math.hypot(forward, right);
+        // rotate angle
+        theta = AngleUnit.normalizeRadians(theta - robotAngle);
+        
+        // convert back to cartesian
+        double newForward = r * Math.sin(theta);
+        double newRight = r * Math.cos(theta);
+        
+        drive.drive(newForward, newRight, rotate);
+    }
 }
