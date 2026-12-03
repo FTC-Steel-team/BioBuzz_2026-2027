@@ -22,5 +22,4 @@ public class MecanumDrive {
         rightBackDrive.setPower(drivePowers[2]);
         leftBackDrive.setPower(drivePowers[3]);
     }
-
 }
