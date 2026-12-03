@@ -11,13 +11,13 @@ import com.pedropathing.paths.Path;
 
 public class StarterBotPaths {
 
-    private final PoseFactory poseFactory = PoseFactory.degrees();
+    public static final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose red_goal = poseFactory.of(56, 10, 90);
-    private final Pose red_box = poseFactory.of(15.0025, 91, 270);
-    private final Pose redgoal_redbox_control1 = poseFactory.of(17, 35, 0);
+    public static final Pose red_goal = poseFactory.of(56, 10, 0);
+    public static final Pose red_box = poseFactory.of(15.0025, 91, 180);
+    public static final Pose redgoal_redbox_control1 = poseFactory.of(17, 35, 0);
 
-    public Path redgoal_to_redbox() {
+    public static Path redgoal_to_redbox() {
         return Paths.curve(red_goal, redgoal_redbox_control1, red_box).constant(redgoal_redbox_control1);
     }
 }
