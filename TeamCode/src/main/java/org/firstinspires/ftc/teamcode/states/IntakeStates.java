@@ -3,5 +3,7 @@ package org.firstinspires.ftc.teamcode.states;
 public enum IntakeStates {
     IDLE,
     INTAKING,
-    OUTTAKING
+    OUTAKING, // Maybe spelled wrong -_(0_0)_-
+    LOCKED,
+    SAFE
 }
