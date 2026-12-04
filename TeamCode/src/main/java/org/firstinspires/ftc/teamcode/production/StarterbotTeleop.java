@@ -228,6 +228,7 @@ public class StarterbotTeleop extends OpMode {
         if (gamepad1.dpad_right){
             driveTrain = mecanum;
         } else if (gamepad1.dpad_left) {
+            pinpoint.resetPosAndIMU();
             driveTrain = fieldCentric;
         }
 

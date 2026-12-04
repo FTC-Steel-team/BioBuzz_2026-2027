@@ -31,7 +31,6 @@ public class FieldCentricDrive extends MecanumDrive{
         } else {
             throw new NullPointerException("What even happened? The IMU either hasn't been initialized, or is the worng class");
         }
-
     }
 
     @Override
@@ -43,14 +42,14 @@ public class FieldCentricDrive extends MecanumDrive{
         double theta = Math.atan2(forward, strafe);
         double r = Math.hypot(forward, strafe);
 
-        // Adjusts the rotation element of the vector acording to the robot's heading, making it relative to the feild
-        theta = AngleUnit.normalizeRadians(theta - robot_angle); // normilized radians just makes it within a normal circle
+        // Adjusts the rotation element of the vector according to the robot's heading, making it relative to the field
+        theta = AngleUnit.normalizeRadians(theta - robot_angle); // normalized radians just makes it within a normal circle
 
-        // Converts back to standard cordinates
+        // Converts back to standard coordinates
         double new_forward = r * Math.sin(theta);
         double new_strafe = r * Math.cos(theta);
 
-        // Pass those new cordinates to the drive mecanum function
+        // Pass those new coordinates to the drive mecanum function
         super.drive(new_forward, new_strafe, turn);
     }
 }
