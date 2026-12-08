@@ -58,10 +58,10 @@ public class StarterbotTeleop extends OpMode {
     private DcMotor rightBackDrive = null;
 
     public static DcMotorSimple.Direction[] driveDirections = new DcMotorSimple.Direction[]{
-            DcMotorSimple.Direction.FORWARD,
             DcMotorSimple.Direction.REVERSE,
             DcMotorSimple.Direction.FORWARD,
-            DcMotorSimple.Direction.REVERSE
+            DcMotorSimple.Direction.REVERSE,
+            DcMotorSimple.Direction.FORWARD
     };
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
@@ -232,6 +232,13 @@ public class StarterbotTeleop extends OpMode {
         leftIntakeServo.setPower(intakePower);
         rightIntakeServo.setPower(intakePower);
 
+        // Adding a way to spin the windmill servo backwards
+        if(gamepad1.left_bumper){
+            windmillServo.setPower(-1);
+        } else if(windmillServo.getPower() < 0.00){
+            windmillServo.setPower(0.00);
+        }
+
         /*
          * Show motor powers on the Driver Station via telemetry.
          */
@@ -283,8 +290,10 @@ public class StarterbotTeleop extends OpMode {
          */
         if (gamepad1.right_bumper) {
             launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
-        } else {
-            launcher.setVelocity(0);
+        } else if(gamepad1.a){
+            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+        } else if(gamepad1.b){
+            launcher.setVelocity(0.00);
         }
 
         /*
