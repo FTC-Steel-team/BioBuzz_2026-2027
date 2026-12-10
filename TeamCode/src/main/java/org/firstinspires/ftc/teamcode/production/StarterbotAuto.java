@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.pedropathing.follower.Follower;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.StarterBotPaths;
 import com.pedropathing.ivy.Scheduler;
@@ -37,6 +38,9 @@ public class StarterbotAuto extends OpMode {
         // PedroPathing setup
         follower = Constants.create(hardwareMap);
         follower.setPose(StarterBotPaths.red_box);
+
+        // Resetting PinPoint direction
+        pinpoint.resetPosAndIMU();
 
     }
 

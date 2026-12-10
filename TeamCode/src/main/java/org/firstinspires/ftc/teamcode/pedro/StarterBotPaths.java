@@ -13,8 +13,8 @@ public class StarterBotPaths {
 
     public static final PoseFactory poseFactory = PoseFactory.degrees();
 
-    public static final Pose red_goal = poseFactory.of(56, 10, 0);
-    public static final Pose red_box = poseFactory.of(15.0025, 91, 180);
+    public static final Pose red_goal = poseFactory.of(56, 10, 90);
+    public static final Pose red_box = poseFactory.of(15.0025, 91, 270);
     public static final Pose redgoal_redbox_control1 = poseFactory.of(17, 35, 0);
 
     public static Path redgoal_to_redbox() {
