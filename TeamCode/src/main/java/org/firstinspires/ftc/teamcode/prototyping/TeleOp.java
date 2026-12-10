@@ -12,6 +12,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
+import org.firstinspires.ftc.teamcode.driveclasses.FieldCentricDrive;
+import org.firstinspires.ftc.teamcode.driveclasses.MecanumDrive;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOp")
 public class TeleOp extends OpMode {
@@ -32,6 +35,11 @@ public class TeleOp extends OpMode {
     enum LaunchState {IDLE, SPIN_UP, FEEDING}
 
     DcMotor leftFront, rightFront, leftBack, rightBack, leftIntake, rightIntake;
+
+    private MecanumDrive mecanum;
+    private FieldCentricDrive fieldCentric;
+    private MecanumDrive driveTrain;
+
     DcMotorEx leftFlywheel, rightFlywheel;
     CRServo leftFeeder, rightFeeder;
     Servo blocker;
@@ -81,6 +89,10 @@ public class TeleOp extends OpMode {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
         pinpoint.resetPosAndIMU();
 
+        mecanum = new MecanumDrive(rightFront, leftFront, rightBack, leftBack);
+        fieldCentric = new FieldCentricDrive(rightFront, leftFront, rightBack, leftBack, pinpoint);
+        driveTrain = fieldCentric;
+
         feed(false);
 
         telemetry.addData("Status", "Initialized");
@@ -88,25 +100,30 @@ public class TeleOp extends OpMode {
 
     @Override
     public void loop() {
-        // The power to drive forward (positive is forward)
-        double y = -gamepad1.left_stick_y;
-        // the strafing side to side (positive is right)
-        double x = gamepad1.left_stick_x;
-        // The turning speed (positive is clockwise)
-        double rx = gamepad1.right_stick_x;
-        // A coeficent  used to slow the robot for more precise control
-        double scale = gamepad1.left_bumper ? SLOW_MODE : 1.0;
-        // the highest movement value, scales all the movement to ensure the robot is going as fast as possible
-        // based on the driver feedback we should probably remove this
-        double denom = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
 
-        // sets each of the motor powers using:
-        // (the basic mecanum kinematics) / the largest movement value * the movement scale
-        // Temp, should be exported to a seperate class
-        leftFront.setPower((y + x + rx) / denom * scale);
-        leftBack.setPower((y - x + rx) / denom * scale);
-        rightFront.setPower((y - x - rx) / denom * scale);
-        rightBack.setPower((y + x - rx) / denom * scale);
+        // Drive Class
+        driveTrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+
+        // Drive train mode switching
+        if (gamepad1.dpad_right){
+            driveTrain = mecanum;
+        } else if (gamepad1.dpad_left) {
+            pinpoint.resetPosAndIMU();
+            driveTrain = fieldCentric;
+        }
+
+        // reset position on right stick press
+        if (gamepad1.right_stick_button) {
+            // I know this line of code is ugly, but I didn't want to pull data from the pinpoint every frame
+            // (yes I know that && probably culls uneccassary statements but this is more clear)
+            if (
+                    pinpoint.getVelX(DistanceUnit.CM) < 0.2 &&
+                    pinpoint.getVelY(DistanceUnit.CM) < 0.2 &&
+                    pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES) < 5
+            ) { // if the robot is oving it'|| throw off the position mesurements
+                pinpoint.resetPosAndIMU();
+            }
+        }
 
         // stores the speed at which to intake
         double intake = (gamepad2.right_trigger - gamepad2.left_trigger) * INTAKE_POWER;

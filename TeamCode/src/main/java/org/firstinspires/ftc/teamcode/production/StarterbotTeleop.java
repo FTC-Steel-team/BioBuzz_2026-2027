@@ -24,6 +24,7 @@ package org.firstinspires.ftc.teamcode.production;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -31,6 +32,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
+import org.firstinspires.ftc.teamcode.driveclasses.FieldCentricDrive;
+import org.firstinspires.ftc.teamcode.driveclasses.MecanumDrive;
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® StarterBot with Mecanum
@@ -57,13 +61,18 @@ public class StarterbotTeleop extends OpMode {
     private DcMotor rightFrontDrive = null;
     private DcMotor rightBackDrive = null;
 
+    private MecanumDrive mecanum;
+    private FieldCentricDrive fieldCentric;
+    private MecanumDrive driveTrain;
+
     public static DcMotorSimple.Direction[] driveDirections = new DcMotorSimple.Direction[]{
-            DcMotorSimple.Direction.REVERSE,
             DcMotorSimple.Direction.FORWARD,
             DcMotorSimple.Direction.REVERSE,
-            DcMotorSimple.Direction.FORWARD
+            DcMotorSimple.Direction.FORWARD,
+            DcMotorSimple.Direction.REVERSE
     };
     private DcMotorEx launcher = null;
+    private GoBildaPinpointDriver pinpoint;
     private DcMotor intake = null;
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
@@ -117,6 +126,7 @@ public class StarterbotTeleop extends OpMode {
         windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
@@ -140,6 +150,10 @@ public class StarterbotTeleop extends OpMode {
         leftBackDrive.setZeroPowerBehavior(BRAKE);
         rightBackDrive.setZeroPowerBehavior(BRAKE);
         intake.setZeroPowerBehavior(BRAKE);
+
+        mecanum = new MecanumDrive(rightFrontDrive, leftFrontDrive, rightBackDrive, leftBackDrive);
+        fieldCentric = new FieldCentricDrive(rightFrontDrive, leftFrontDrive, rightBackDrive, leftBackDrive, pinpoint);
+        driveTrain = fieldCentric;
 
         /*
          * Here we set our launcher to the RUN_USING_ENCODER runmode.
@@ -166,6 +180,8 @@ public class StarterbotTeleop extends OpMode {
          */
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
         windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        pinpoint.resetPosAndIMU();
 
         /*
          * Tell the driver that initialization is complete.
@@ -202,7 +218,19 @@ public class StarterbotTeleop extends OpMode {
          * Note, moving the joystick forward on most gamepads results in a negative signal, so
          * we invert it before passing it to the function.
          */
-        mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        pinpoint.update();
+        driveTrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+
+        if (gamepad1.right_stick_button) {
+            pinpoint.resetPosAndIMU();
+        }
+
+        if (gamepad1.dpad_right){
+            driveTrain = mecanum;
+        } else if (gamepad1.dpad_left) {
+            pinpoint.resetPosAndIMU();
+            driveTrain = fieldCentric;
+        }
 
         /*
          * Set the intake power variable to equal the right trigger, minus the left trigger.
@@ -217,6 +245,10 @@ public class StarterbotTeleop extends OpMode {
          * create erratic behavior.
          */
         intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
+
+        if (gamepad1.right_stick_button) {
+            pinpoint.resetPosAndIMU();
+        }
 
         launch();
 
@@ -251,32 +283,6 @@ public class StarterbotTeleop extends OpMode {
      */
     @Override
     public void stop() {
-    }
-
-    void mecanumDrive(double forward, double strafe, double rotate) {
-        leftFrontPower = forward + strafe + rotate;
-        rightFrontPower = forward - strafe - rotate;
-        leftBackPower = forward - strafe + rotate;
-        rightBackPower = forward + strafe - rotate;
-
-        double max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));
-        max = Math.max(max, Math.abs(leftBackPower));
-        max = Math.max(max, Math.abs(rightBackPower));
-
-        if (max > 1.0) {
-            leftFrontPower /= max;
-            rightFrontPower /= max;
-            leftBackPower /= max;
-            rightBackPower /= max;
-        }
-
-        /*
-         * Send calculated power to wheels
-         */
-        leftFrontDrive.setPower(leftFrontPower);
-        rightFrontDrive.setPower(rightFrontPower);
-        leftBackDrive.setPower(leftBackPower);
-        rightBackDrive.setPower(rightBackPower);
     }
 
     void launch() {
