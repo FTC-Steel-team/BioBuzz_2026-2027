@@ -10,6 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 public class FieldCentricDrive extends MecanumDrive{
 
     private final HardwareDevice imu;
+    private double offsetHeading = 0.00;
 
     // We overload the constructors to allow this class to accept both normal IMU and Pinpoint
     public FieldCentricDrive (DcMotor rightFrontDrive, DcMotor leftFrontDrive, DcMotor rightBackDrive, DcMotor leftBackDrive, IMU imu) {
@@ -23,14 +24,26 @@ public class FieldCentricDrive extends MecanumDrive{
     }
 
     // This is a helper function responsible for the IMU agnostic yaw retreval
-    private double getYaw(AngleUnit AngleUnits){
+    private double getYaw(AngleUnit angleUnits){
         if (imu instanceof GoBildaPinpointDriver) {
-            return ((GoBildaPinpointDriver) imu).getPosition().getHeading(AngleUnits);
+            return ((GoBildaPinpointDriver) imu).getPosition().getHeading(angleUnits);
         } else if (imu instanceof IMU) {
-            return ((IMU) imu).getRobotYawPitchRollAngles().getYaw(AngleUnits);
+            return ((IMU) imu).getRobotYawPitchRollAngles().getYaw(angleUnits);
         } else {
             throw new NullPointerException("What even happened? The IMU either hasn't been initialized, or is the worng class");
         }
+    }
+
+    public void setForward(double heading, AngleUnit angleUnits){
+        if (angleUnits == AngleUnit.DEGREES) {
+            offsetHeading = AngleUnit.DEGREES.toRadians(heading);
+        } else {
+            offsetHeading = heading;
+        }
+    }
+
+    public void setForward(){
+        setForward(getYaw(AngleUnit.DEGREES), AngleUnit.DEGREES);
     }
 
     @Override
@@ -43,7 +56,7 @@ public class FieldCentricDrive extends MecanumDrive{
         double r = Math.hypot(forward, strafe);
 
         // Adjusts the rotation element of the vector according to the robot's heading, making it relative to the field
-        theta = AngleUnit.normalizeRadians(theta - robot_angle); // normalized radians just makes it within a normal circle
+        theta = AngleUnit.normalizeRadians(theta - robot_angle - offsetHeading); // normalized radians just makes it within a normal circle
 
         // Converts back to standard coordinates
         double new_forward = r * Math.sin(theta);

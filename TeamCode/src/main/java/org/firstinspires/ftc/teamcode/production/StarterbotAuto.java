@@ -16,7 +16,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-@TeleOp(name = "StarterBot Auto", group = "StarterBot")
+@Autonomous(name = "StarterBot Auto", group = "StarterBot")
 public class StarterbotAuto extends OpMode {
 
     // Hardware mapping variables
@@ -94,6 +94,8 @@ public class StarterbotAuto extends OpMode {
                 break;
 
             case PATH:
+
+
                 follower.update();
                 Scheduler.execute();
                 if(!follower.isBusy()){
