@@ -11,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.StarterBotPaths;
 import com.pedropathing.ivy.Scheduler;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -58,8 +59,7 @@ public class StarterbotAuto extends OpMode {
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmill = hardwareMap.get(CRServo.class, "windmillServo");
 
-        // Resetting PinPoint direction
-        pinpoint.resetPosAndIMU();
+        windmill.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // PedroPathing setup
         follower = Constants.create(hardwareMap);

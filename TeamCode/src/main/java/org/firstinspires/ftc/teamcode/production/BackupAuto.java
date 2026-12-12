@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.driveclasses.MecanumDrive;
 
@@ -34,6 +35,8 @@ public class BackupAuto extends OpMode {
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmill = hardwareMap.get(CRServo.class, "windmillServo");
 
+        front_right_drive.setDirection(DcMotorSimple.Direction.REVERSE);
+        back_right_drive.setDirection(DcMotorSimple.Direction.REVERSE);
         // Resetting PinPoint direction
         pinpoint.resetPosAndIMU();
 
@@ -44,7 +47,7 @@ public class BackupAuto extends OpMode {
 
     @Override
     public void loop(){
-        mecanumDrive.drive(1,0,0);
+        mecanumDrive.drive(0.5,0,0);
     }
 
     @Override
