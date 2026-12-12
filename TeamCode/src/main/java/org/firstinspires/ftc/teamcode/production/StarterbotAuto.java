@@ -27,7 +27,7 @@ public class StarterbotAuto extends OpMode {
     DcMotorEx launcher;
     GoBildaPinpointDriver pinpoint;
     CRServo windmill;
-    ElapsedTime launchTimer;
+    private ElapsedTime launchTimer;
 
     // Setting the values for the launcher's target and minimum velocities
     final double  MIN_VEL = 1200.00;
@@ -68,11 +68,9 @@ public class StarterbotAuto extends OpMode {
         // Setting up the state of the robot
         Autonomousstate = AutonomousState.LAUNCH;
 
-    }
+        // Setting up the timer
+        launchTimer = new ElapsedTime();
 
-    @Override
-    public void start(){
-        schedule(follow(follower, StarterBotPaths.path1()));
     }
 
 
@@ -90,8 +88,10 @@ public class StarterbotAuto extends OpMode {
                 if(launchTimer.seconds() >= 10){
                     launcher.setVelocity(0.00);
                     windmill.setPower(0.00);
+                    schedule(follow(follower, StarterBotPaths.path1()));
                     Autonomousstate = AutonomousState.PATH;
                 }
+                break;
 
             case PATH:
                 follower.update();
@@ -100,6 +100,8 @@ public class StarterbotAuto extends OpMode {
                     Autonomousstate = AutonomousState.PARK;
                 }
 
+                break;
+
             case PARK:
                 front_left_drive.setVelocity(0.00);
                 front_right_drive.setVelocity(0.00);
@@ -107,6 +109,8 @@ public class StarterbotAuto extends OpMode {
                 back_right_drive.setVelocity(0.00);
                 windmill.setPower(0);
                 launcher.setVelocity(0.00);
+
+                break;
         }
     }
 
